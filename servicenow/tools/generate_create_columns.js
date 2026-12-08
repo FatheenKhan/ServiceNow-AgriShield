@@ -15,7 +15,7 @@ function build() {
             if (t.number_prefix) table.number_prefix = t.number_prefix;
             table.fields = t.fields.map((f) => {
                 const field = { name: f.name, label: f.label, type: f.type };
-                for (const key of ['max_length', 'mandatory', 'unique', 'display', 'reference', 'choices', 'default']) {
+                for (const key of ['max_length', 'mandatory', 'unique', 'display', 'reference', 'choices', 'default', 'inherited_from']) {
                     if (f[key] !== undefined) field[key] = f[key];
                 }
                 return field;

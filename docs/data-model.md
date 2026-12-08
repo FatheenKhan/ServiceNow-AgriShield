@@ -60,7 +60,7 @@ Extends Task, which provides number, short_description, description, priority, a
 | Investigation Result | `investigation_result` | String | max length 4000 |
 | Status | `incident_status` | Choice | choices: `NEW`, `INVESTIGATING`, `AWAITING_APPROVAL`, `RESPONSE_IN_PROGRESS`, `RESOLVED`, `CLOSED`; default `NEW` |
 | Resolution Notes | `resolution_notes` | String | max length 4000 |
-| Correlation ID | `correlation_id` | String | max length 64 |
+| Correlation ID | `correlation_id` | String | **inherited from Task, do not add** (ServiceNow refuses a second `correlation_id`) |
 | Scenario ID | `scenario_id` | String | max length 64 |
 | Source Event | `source_event` | Reference | references `<scope>_external_event` |
 

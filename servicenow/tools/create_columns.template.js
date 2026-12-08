@@ -211,6 +211,21 @@
         checkTable(table, tableName, record);
         for (var f = 0; f < table.fields.length; f++) {
             var field = table.fields[f];
+            if (field.inherited_from) {
+                // The parent table already provides this column; ServiceNow refuses a second one.
+                var inherited = new GlideRecord('sys_dictionary');
+                inherited.addQuery('name', field.inherited_from);
+                inherited.addQuery('element', field.name);
+                inherited.query();
+                if (inherited.next()) {
+                    counts.existing++;
+                    say('  inherited    ' + field.name + ' (from ' + field.inherited_from + ')');
+                } else {
+                    problems.push(tableName + '.' + field.name + ' should come from ' + field.inherited_from +
+                        ', but ' + field.inherited_from + ' has no such column.');
+                }
+                continue;
+            }
             var d = new GlideRecord('sys_dictionary');
             d.addQuery('name', tableName);
             d.addQuery('element', field.name);

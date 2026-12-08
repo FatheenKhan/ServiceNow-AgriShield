@@ -24,7 +24,7 @@ function platform(options) {
         sys_glide_object: [{ sys_id: 'g1', name: 'choice' }],
         sys_db_object: [{ sys_id: 'task-id', name: 'task' }],
         sys_number: [],
-        sys_dictionary: [],
+        sys_dictionary: [{ sys_id: 'task-corr', name: 'task', element: 'correlation_id', internal_type: 'string', max_length: '100' }],
         sys_choice: [],
     };
     SCHEMA.tables.forEach((t) => {
@@ -71,7 +71,9 @@ function run(p, dryRun) {
     return p.logs.info.join('\n');
 }
 
-const fieldCount = SCHEMA.tables.reduce((n, t) => n + t.fields.length, 0);
+const allFields = SCHEMA.tables.reduce((n, t) => n + t.fields.length, 0);
+const inheritedCount = SCHEMA.tables.reduce((n, t) => n + t.fields.filter((f) => f.inherited_from).length, 0);
+const fieldCount = allFields - inheritedCount;
 const choiceCount = SCHEMA.tables.reduce((n, t) => n + t.fields.reduce((m, f) => m + (f.choices ? f.choices.length : 0), 0), 0);
 
 test('generated script is up to date with schema.json', () => {
@@ -90,8 +92,10 @@ test('dry run changes nothing and lists every missing column', () => {
 test('real run creates columns with the right definitions, choices and scope', () => {
     const p = platform();
     const out = run(p, false);
-    const dict = p.rows.sys_dictionary;
+    const dict = p.rows.sys_dictionary.filter((d) => d.name.startsWith(SCOPE + '_'));
     assert.strictEqual(dict.length, fieldCount);
+    assert.ok(!dict.some((d) => d.name === SCOPE + '_crop_incident' && d.element === 'correlation_id'), 'inherited column must not be created');
+    assert.match(out, /inherited {4}correlation_id \(from task\)/);
     assert.strictEqual(p.rows.sys_choice.length, choiceCount);
     const get = (s, e) => dict.find((d) => d.name === SCOPE + '_' + s && d.element === e);
     assert.deepStrictEqual(
@@ -110,7 +114,7 @@ test('real run creates columns with the right definitions, choices and scope', (
     // Second run: nothing new.
     p.logs.info.length = 0;
     const again = run(p, false);
-    assert.match(again, new RegExp(fieldCount + ' existing column\\(s\\), 0 column\\(s\\) created, 0 choice'));
+    assert.match(again, new RegExp(allFields + ' existing column\\(s\\), 0 column\\(s\\) created, 0 choice'));
 });
 
 test('existing columns are kept and their differences reported', () => {
@@ -160,4 +164,11 @@ test('reports columns saved outside the application', () => {
     const p = platform({ saveScope: 'global-id' });
     const out = run(p, false);
     assert.match(out, /was saved outside the AgriShield application/);
+});
+
+test('reports an inherited column the parent table does not have', () => {
+    const p = platform();
+    p.rows.sys_dictionary.length = 0;
+    const out = run(p, true);
+    assert.match(out, /crop_incident\.correlation_id should come from task, but task has no such column/);
 });

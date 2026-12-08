@@ -212,7 +212,8 @@
           "name": "correlation_id",
           "label": "Correlation ID",
           "type": "String",
-          "max_length": 64
+          "inherited_from": "task",
+          "note": "Provided by Task (String 100). Do not add it; ServiceNow refuses a second column with this name."
         },
         {
           "name": "scenario_id",
