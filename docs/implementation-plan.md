@@ -47,7 +47,7 @@ ServiceNow client.
    can be committed from the instance.
 2. **No hardcoded scope**: scripts derive table, role and property names from the
    running scope, so they work with whatever vendor prefix your PDI assigns.
-3. **Crop Incident extends Task**: number (`CINC…`), priority, assignment, work
+3. **Crop Incident extends Task**: number (`AGRI…`), priority, assignment, work
    notes and approvals come from the platform, which Phase 4 approvals need.
 4. **Inbound authentication**: Basic auth with a dedicated web-service-only user,
    plus a source-system-to-user mapping. Universally available on PDIs; the API-key

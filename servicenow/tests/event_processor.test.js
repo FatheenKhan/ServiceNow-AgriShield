@@ -73,7 +73,7 @@ test('valid crop anomaly creates exactly one Crop Incident', () => {
 
     assert.equal(res.status, 201);
     assert.equal(res.body.status, 'CREATED');
-    assert.match(res.body.incident_number, /^CINC\d{7}$/);
+    assert.match(res.body.incident_number, /^AGRI\d{7}$/);
     assert.equal(res.headers['X-Correlation-ID'], 'corr-10001');
 
     const incidents = sn.rows('crop_incident');

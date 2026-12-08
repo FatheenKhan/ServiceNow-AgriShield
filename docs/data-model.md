@@ -44,15 +44,15 @@ Relationships use reference fields, never copied names. Integration Log rows car
 | Maintenance Status | `maintenance_status` | Choice | choices: `OPERATIONAL`, `MAINTENANCE_DUE`, `IN_MAINTENANCE` |
 | Last Updated | `last_updated` | Date/Time |  |
 
-#### Crop Incident (`<scope>_crop_incident`) — extends **Task**, auto-number prefix **CINC**
+#### Crop Incident (`<scope>_crop_incident`) — extends **Task**, auto-number prefix **AGRI**
 
-Extends Task, which provides number, short_description, description, priority, assigned_to, work_notes and approvals. 'Incident Number' is task.number with prefix CINC.
+Extends Task, which provides number, short_description, description, priority, assigned_to, work_notes and approvals. 'Incident Number' is task.number with prefix AGRI.
 
 | Column label | Column name | Type | Details |
 |---|---|---|---|
 | Farm | `farm` | Reference | references `<scope>_farm`; **mandatory** |
 | Incident Type | `incident_type` | Choice | choices: `CROP_HEALTH_ANOMALY`, `SOIL_MOISTURE`, `DRONE_FAILURE`, `RESOURCE_SHORTAGE` |
-| Anomaly Type | `anomaly_type` | Choice | choices: `POSSIBLE_CROP_DISEASE`, `POSSIBLE_PEST_DAMAGE`, `POSSIBLE_NUTRIENT_DEFICIENCY`, `POSSIBLE_WATER_STRESS`, `POSSIBLE_WEED_INFESTATION`, `UNKNOWN` |
+| Anomaly Type | `anomaly_type` | Choice | choices: `POSSIBLE_CROP_DISEASE`, `POSSIBLE_INSECT_INFESTATION`, `POSSIBLE_PEST_DAMAGE`, `POSSIBLE_NUTRIENT_DEFICIENCY`, `POSSIBLE_WATER_STRESS`, `POSSIBLE_WEED_INFESTATION`, `UNKNOWN` |
 | Detection Confidence | `detection_confidence` | Decimal |  |
 | Affected Area (acres) | `affected_area_acres` | Decimal |  |
 | Reporting Drone | `reporting_drone` | Reference | references `<scope>_drone` |
@@ -61,6 +61,7 @@ Extends Task, which provides number, short_description, description, priority, a
 | Status | `incident_status` | Choice | choices: `NEW`, `INVESTIGATING`, `AWAITING_APPROVAL`, `RESPONSE_IN_PROGRESS`, `RESOLVED`, `CLOSED`; default `NEW` |
 | Resolution Notes | `resolution_notes` | String | max length 4000 |
 | Correlation ID | `correlation_id` | String | max length 64 |
+| Scenario ID | `scenario_id` | String | max length 64 |
 | Source Event | `source_event` | Reference | references `<scope>_external_event` |
 
 #### External Event (`<scope>_external_event`)
@@ -73,6 +74,7 @@ Extends Task, which provides number, short_description, description, priority, a
 | Event Version | `event_version` | String | max length 10 |
 | Farm | `farm` | Reference | references `<scope>_farm` |
 | Correlation ID | `correlation_id` | String | max length 64 |
+| Scenario ID | `scenario_id` | String | max length 64 |
 | Occurred At | `occurred_at` | Date/Time |  |
 | Payload | `payload` | String | max length 16000 |
 | Payload Hash | `payload_hash` | String | max length 64 |

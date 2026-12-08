@@ -172,7 +172,6 @@ The ServiceNow phase must:
 * Add integration users and source-user properties for `IOT_MONITORING` and
   `WEATHER_MONITORING`.
 * Add FARM-102 (Green Valley Farm, 15 acres) to the Farm table.
-* Change the Crop Incident number prefix from `CINC` to `AGRI`.
 * Mark records that came from a run that was later reset.
 
 ## Orchestrator API (`http://127.0.0.1:8000/api`, OpenAPI at `/docs`)

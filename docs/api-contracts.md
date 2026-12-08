@@ -82,11 +82,11 @@ Body: the common event envelope. ServiceNow wraps every response in `{"result": 
 {
   "result": {
     "status": "CREATED",
-    "message": "Crop Incident CINC0001001 created.",
+    "message": "Crop Incident AGRI0001001 created.",
     "event_id": "6f1c2b8e-8f0e-4b8c-9a55-0c8f3c1d2e01",
     "correlation_id": "corr-10001",
     "external_event_sys_id": "…",
-    "incident_number": "CINC0001001",
+    "incident_number": "AGRI0001001",
     "incident_sys_id": "…",
     "incident_priority": "2"
   }
@@ -184,7 +184,7 @@ Response body (all delivery outcomes):
   "delivery_attempts": 1,
   "duplicate_request": false,
   "servicenow_http_status": 201,
-  "servicenow": {"status": "CREATED", "incident_number": "CINC0001001", "incident_sys_id": "…", "external_event_sys_id": "…", "message": "…"},
+  "servicenow": {"status": "CREATED", "incident_number": "AGRI0001001", "incident_sys_id": "…", "external_event_sys_id": "…", "message": "…"},
   "last_error": null,
   "envelope": { "...": "exact envelope sent to ServiceNow" },
   "created_at": "…",
@@ -201,7 +201,7 @@ Delivery: timeout `SERVICENOW_TIMEOUT_SECONDS` (10 s), up to `SERVICENOW_MAX_ATT
 ```json
 {
   "servicenow_mission_number": "DMSN0001001",
-  "incident_number": "CINC0001001",
+  "incident_number": "AGRI0001001",
   "farm_id": "FARM-101",
   "drone_id": "DRONE-001",
   "mission_type": "CROP_INSPECTION",

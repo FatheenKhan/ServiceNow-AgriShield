@@ -125,8 +125,8 @@
       "suffix": "crop_incident",
       "label": "Crop Incident",
       "extends": "task",
-      "number_prefix": "CINC",
-      "_note": "Extends Task, which provides number, short_description, description, priority, assigned_to, work_notes and approvals. 'Incident Number' is task.number with prefix CINC.",
+      "number_prefix": "AGRI",
+      "_note": "Extends Task, which provides number, short_description, description, priority, assigned_to, work_notes and approvals. 'Incident Number' is task.number with prefix AGRI.",
       "fields": [
         {
           "name": "farm",
@@ -152,6 +152,7 @@
           "type": "Choice",
           "choices": [
             "POSSIBLE_CROP_DISEASE",
+            "POSSIBLE_INSECT_INFESTATION",
             "POSSIBLE_PEST_DAMAGE",
             "POSSIBLE_NUTRIENT_DEFICIENCY",
             "POSSIBLE_WATER_STRESS",
@@ -214,6 +215,12 @@
           "max_length": 64
         },
         {
+          "name": "scenario_id",
+          "label": "Scenario ID",
+          "type": "String",
+          "max_length": 64
+        },
+        {
           "name": "source_event",
           "label": "Source Event",
           "type": "Reference",
@@ -267,6 +274,12 @@
         {
           "name": "correlation_id",
           "label": "Correlation ID",
+          "type": "String",
+          "max_length": 64
+        },
+        {
+          "name": "scenario_id",
+          "label": "Scenario ID",
           "type": "String",
           "max_length": 64
         },

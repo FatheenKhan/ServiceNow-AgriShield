@@ -12,8 +12,8 @@
     var REQUIRED_TABLES = {
         "farm": ["farm_id", "farm_name", "location", "crop_type", "total_area_acres", "farmer_name", "status"],
         "drone": ["drone_id", "farm", "battery_level", "current_location", "availability", "maintenance_status", "last_updated"],
-        "crop_incident": ["farm", "incident_type", "anomaly_type", "detection_confidence", "affected_area_acres", "reporting_drone", "evidence_summary", "investigation_result", "incident_status", "resolution_notes", "correlation_id", "source_event"],
-        "external_event": ["event_id", "source_system", "event_type", "event_version", "farm", "correlation_id", "occurred_at", "payload", "payload_hash", "processing_status", "processing_result", "received_at", "processed_at", "crop_incident", "error_details"],
+        "crop_incident": ["farm", "incident_type", "anomaly_type", "detection_confidence", "affected_area_acres", "reporting_drone", "evidence_summary", "investigation_result", "incident_status", "resolution_notes", "correlation_id", "scenario_id", "source_event"],
+        "external_event": ["event_id", "source_system", "event_type", "event_version", "farm", "correlation_id", "scenario_id", "occurred_at", "payload", "payload_hash", "processing_status", "processing_result", "received_at", "processed_at", "crop_incident", "error_details"],
         "integration_log": ["integration_name", "direction", "endpoint", "http_method", "request_status", "response_status", "correlation_id", "event_id", "source_system", "authenticated_user", "duration_ms", "logged_at", "error_details"]
     };
     var REQUIRED_PROPERTIES = ["source_user.DRONE_MANAGEMENT", "events.max_future_skew_minutes", "events.max_payload_length"];

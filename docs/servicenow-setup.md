@@ -62,9 +62,24 @@ For every table:
 * Leave **Create module** and **Create access controls** ticked. The menu is
   *AgriShield Agricultural Operations*.
 * **Crop Incident only:** set **Extends table** = `Task`, and on the *Controls* tab tick
-  **Auto-number** with prefix `CINC` and 7 digits.
+  **Auto-number** with prefix `AGRI` and 7 digits.
 
-Then add the columns. For **Choice** columns, add each choice with the same text for
+**Faster option for the columns:** once the five tables exist, run
+[`servicenow/background_scripts/create_columns.js`](../servicenow/background_scripts/create_columns.js)
+in *Scripts - Background*:
+
+1. Set the application picker (globe icon) to **AgriShield Agricultural Operations**.
+2. On the Scripts - Background page, set **in scope** to **global**.
+3. Check that `SCOPE` at the top of the script is your scope.
+4. Run with `DRY_RUN = true` and read the list.
+5. Set `DRY_RUN = false` and run again.
+
+It creates only the missing columns and choices. It never changes existing ones, but
+reports any difference (type, length, Mandatory, Unique, Display) for you to fix by
+hand. It has been tested offline only, so check the result in Studio and with
+`verify_setup.js` (step 8).
+
+Otherwise add the columns by hand. For **Choice** columns, add each choice with the same text for
 label and value. For columns marked **unique**, open the column's dictionary entry
 (*Advanced view*) and tick **Unique**. For columns marked **display value**, tick
 **Display** so reference fields show the ID instead of a sys_id.
@@ -96,15 +111,15 @@ protection. Do not skip it.
 | Maintenance Status | `maintenance_status` | Choice | choices: `OPERATIONAL`, `MAINTENANCE_DUE`, `IN_MAINTENANCE` |
 | Last Updated | `last_updated` | Date/Time |  |
 
-#### Crop Incident (`<scope>_crop_incident`) — extends **Task**, auto-number prefix **CINC**
+#### Crop Incident (`<scope>_crop_incident`) — extends **Task**, auto-number prefix **AGRI**
 
-Extends Task, which provides number, short_description, description, priority, assigned_to, work_notes and approvals. 'Incident Number' is task.number with prefix CINC.
+Extends Task, which provides number, short_description, description, priority, assigned_to, work_notes and approvals. 'Incident Number' is task.number with prefix AGRI.
 
 | Column label | Column name | Type | Details |
 |---|---|---|---|
 | Farm | `farm` | Reference | references `<scope>_farm`; **mandatory** |
 | Incident Type | `incident_type` | Choice | choices: `CROP_HEALTH_ANOMALY`, `SOIL_MOISTURE`, `DRONE_FAILURE`, `RESOURCE_SHORTAGE` |
-| Anomaly Type | `anomaly_type` | Choice | choices: `POSSIBLE_CROP_DISEASE`, `POSSIBLE_PEST_DAMAGE`, `POSSIBLE_NUTRIENT_DEFICIENCY`, `POSSIBLE_WATER_STRESS`, `POSSIBLE_WEED_INFESTATION`, `UNKNOWN` |
+| Anomaly Type | `anomaly_type` | Choice | choices: `POSSIBLE_CROP_DISEASE`, `POSSIBLE_INSECT_INFESTATION`, `POSSIBLE_PEST_DAMAGE`, `POSSIBLE_NUTRIENT_DEFICIENCY`, `POSSIBLE_WATER_STRESS`, `POSSIBLE_WEED_INFESTATION`, `UNKNOWN` |
 | Detection Confidence | `detection_confidence` | Decimal |  |
 | Affected Area (acres) | `affected_area_acres` | Decimal |  |
 | Reporting Drone | `reporting_drone` | Reference | references `<scope>_drone` |
@@ -113,6 +128,7 @@ Extends Task, which provides number, short_description, description, priority, a
 | Status | `incident_status` | Choice | choices: `NEW`, `INVESTIGATING`, `AWAITING_APPROVAL`, `RESPONSE_IN_PROGRESS`, `RESOLVED`, `CLOSED`; default `NEW` |
 | Resolution Notes | `resolution_notes` | String | max length 4000 |
 | Correlation ID | `correlation_id` | String | max length 64 |
+| Scenario ID | `scenario_id` | String | max length 64 |
 | Source Event | `source_event` | Reference | references `<scope>_external_event` |
 
 #### External Event (`<scope>_external_event`)
@@ -125,6 +141,7 @@ Extends Task, which provides number, short_description, description, priority, a
 | Event Version | `event_version` | String | max length 10 |
 | Farm | `farm` | Reference | references `<scope>_farm` |
 | Correlation ID | `correlation_id` | String | max length 64 |
+| Scenario ID | `scenario_id` | String | max length 64 |
 | Occurred At | `occurred_at` | Date/Time |  |
 | Payload | `payload` | String | max length 16000 |
 | Payload Hash | `payload_hash` | String | max length 64 |
@@ -251,7 +268,7 @@ box choose the AgriShield scope (important: the scripts refuse to run in `global
 
 | Request | Expected |
 |---|---|
-| Valid event | `201`, `result.status = CREATED`, `result.incident_number = CINC...` |
+| Valid event | `201`, `result.status = CREATED`, `result.incident_number = AGRI...` |
 | Same event again | `200`, `result.status = DUPLICATE`, same incident number |
 | Unknown farm | `404`, `FARM_NOT_FOUND` |
 | Invalid event | `400`, `INVALID_EVENT` with field details |
@@ -280,4 +297,4 @@ That is the Phase 2 milestone.
 | `400` "Requested URI does not represent any resource" | Wrong path: check the scope name, `agrishield` API ID and `/v1/events`. |
 | `500` `INTERNAL_ERROR` | See *AgriShield → Integration Logs* (`error_details`) and `System Logs > Script Log Statements`. A message *"must run in the AgriShield application scope"* means a Script Include was created in `global`. |
 | `Missing field ...` from verify script | Column name differs from the table above (names are case-sensitive). |
-| Incident number is not `CINC...` | Auto-number not configured on the Crop Incident table (step 3). |
+| Incident number is not `AGRI...` | Auto-number not configured on the Crop Incident table (step 3). |
