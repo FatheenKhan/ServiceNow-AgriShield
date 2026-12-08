@@ -1,0 +1,27 @@
+{
+  "scenario_key": "DRONE_SAFETY",
+  "title": "Drone safety - weather blocks the mission",
+  "summary": "Possible crop disease on 4.5 acres at Vetri Paddy Farm with low soil moisture. Possible heavy rain and strong wind make drone flight unsuitable.",
+  "source": "PRESET",
+  "farm": {"farm_id": "FARM-101", "farm_name": "Vetri Paddy Farm", "farmer_name": "Murugan V. (simulated)", "location": "Thanjavur, Tamil Nadu", "crop_type": "Paddy", "total_area_acres": 50},
+  "drone": {"drone_id": "DRONE-001", "battery_level": 85, "latitude": 10.787, "longitude": 79.1378, "availability": "AVAILABLE", "maintenance_status": "OPERATIONAL"},
+  "observation": {"kind": "ANOMALY", "anomaly_type": "POSSIBLE_CROP_DISEASE", "confidence": 0.94, "affected_area_acres": 4.5, "vegetation_index": 0.38, "notes": "Simulated: brown leaf spots in the north block."},
+  "sensors": [{"sensor_id": "SENSOR-205", "readings": {"SOIL_MOISTURE": 18, "TEMPERATURE": 36, "HUMIDITY": 55, "WATER_LEVEL": 40}}],
+  "weather": {
+    "current": {"condition": "POSSIBLE_HEAVY_RAIN", "temperature_c": 36, "humidity_pct": 80, "wind_speed_kmph": 28, "rainfall_probability_pct": 75},
+    "forecast": [{"starts_in_hours": 2, "condition": "HEAVY_RAIN", "temperature_c": 31, "wind_speed_kmph": 30, "rainfall_probability_pct": 85}]
+  },
+  "resources": {
+    "inventory": [
+      {"resource_id": "RES-FUNGICIDE-101", "name": "Broad-spectrum fungicide", "category": "TREATMENT_SUPPLY", "unit": "L", "quantity_available": 4, "reorder_level": 8, "treats": ["POSSIBLE_CROP_DISEASE"], "application_rate_per_acre": 1.5}
+    ],
+    "officers": [{"officer_id": "OFF-102", "name": "Arun S. (simulated)", "specialisation": "AGRONOMY", "available": true}]
+  },
+  "expected_outcome": [
+    "Drone system sends CROP_ANOMALY_DETECTED",
+    "IoT: soil moisture 18% breaches the 25% threshold - alert",
+    "Weather: UNSUITABLE (wind, heavy rain) - alert",
+    "Resource system: 6.75 L fungicide required, 4 L available - INSUFFICIENT",
+    "ServiceNow: Crop Incident; drone mission blocked by the weather rule; field inspection task instead"
+  ]
+}

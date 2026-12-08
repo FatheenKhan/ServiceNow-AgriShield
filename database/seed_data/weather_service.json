@@ -1,0 +1,30 @@
+{
+  "_note": "SIMULATED baseline weather. Forecast start times are relative to when the service first seeds.",
+  "farms": [
+    {
+      "farm_id": "FARM-101",
+      "location_name": "Thanjavur (simulated station)",
+      "condition": "CLEAR",
+      "temperature_c": 30,
+      "humidity_pct": 64,
+      "wind_speed_kmph": 12,
+      "rainfall_probability_pct": 20,
+      "forecast": [
+        {"starts_in_hours": 3, "duration_hours": 3, "condition": "PARTLY_CLOUDY", "temperature_c": 31, "wind_speed_kmph": 13, "rainfall_probability_pct": 20},
+        {"starts_in_hours": 6, "duration_hours": 3, "condition": "PARTLY_CLOUDY", "temperature_c": 29, "wind_speed_kmph": 11, "rainfall_probability_pct": 25}
+      ]
+    },
+    {
+      "farm_id": "FARM-102",
+      "location_name": "Thanjavur east (simulated station)",
+      "condition": "CLEAR",
+      "temperature_c": 29,
+      "humidity_pct": 66,
+      "wind_speed_kmph": 10,
+      "rainfall_probability_pct": 15,
+      "forecast": [
+        {"starts_in_hours": 3, "duration_hours": 3, "condition": "CLEAR", "temperature_c": 30, "wind_speed_kmph": 11, "rainfall_probability_pct": 15}
+      ]
+    }
+  ]
+}

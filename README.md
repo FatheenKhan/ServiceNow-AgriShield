@@ -14,15 +14,16 @@ See [CLAUDE.md](CLAUDE.md) for the full specification and
 
 ## Status
 
-| Phase | Status |
+| Part | Status |
 |---|---|
 | 1 Foundation | Done |
 | 2 Drone Management → ServiceNow Crop Incident | Built and tested offline; **verify on your PDI** ([setup guide](docs/servicenow-setup.md)) |
-| 3–6 | Not started |
+| Scenario Control Centre: UI, orchestrator, IoT / Weather / Resource systems | Built; rehearsed end to end against a local ServiceNow stub ([guide](docs/scenario-control-centre.md)) |
+| ServiceNow side for the new events, Flow Designer, approvals, workspace | Not started |
 
-## Quick start (Drone Management service)
+## Quick start
 
-Requires Python 3.11+.
+Requires Python 3.11+ (and Node.js 20.19+ or 22.12+ to build the UI).
 
 ```bash
 python -m venv .venv
@@ -33,39 +34,37 @@ pip install -r requirements-dev.txt
 ### Configure
 
 ```bash
-cp .env.example .env             # Windows: copy .env.example .env
-python scripts/generate_api_key.py   # run twice: one key per client
+python scripts/init_env.py
 ```
 
-Edit `.env`:
+This creates `.env` from `.env.example` and generates every API key (it never
+overwrites existing values). Then edit `.env`:
 
 | Variable | Value |
 |---|---|
-| `DRONE_SERVICE_API_KEY` | first generated key (Postman / operator) |
-| `DRONE_SERVICE_SERVICENOW_CLIENT_API_KEY` | second generated key (ServiceNow, later phases) |
 | `SERVICENOW_INSTANCE_URL` | `https://devXXXXXX.service-now.com` |
-| `SERVICENOW_USERNAME` / `SERVICENOW_PASSWORD` | the integration user from the [setup guide](docs/servicenow-setup.md#5-integration-user) |
+| `SERVICENOW_USERNAME` / `SERVICENOW_PASSWORD` | the drone integration user from the [setup guide](docs/servicenow-setup.md#5-integration-user) |
+| `IOT_SERVICE_SERVICENOW_PASSWORD`, `WEATHER_SERVICE_SERVICENOW_PASSWORD` | their own integration users (ServiceNow phase) |
 | `SERVICENOW_EVENTS_PATH` | `/api/<scope>/agrishield/v1/events` |
+| `ANTHROPIC_API_KEY` | optional: enables "Draft with Claude" |
 
 `.env` is git-ignored. Never commit it.
 
 ### Run
 
 ```bash
-./scripts/run_drone_service.sh
+(cd ui && npm install && npm run build)
 ```
-
-Or, on any OS, from the repository root:
 
 ```bash
-python -m uvicorn services.drone_service.app.main:create_app --factory --port 8001
+./scripts/run_all.sh
 ```
 
-* Health: <http://localhost:8001/health>
-* Interactive API docs: <http://localhost:8001/docs>
+* Scenario Control Centre: <http://127.0.0.1:8000> (local only, never tunnel it)
+* Drone, IoT, Weather and Resource systems on ports 8001 to 8004. Each one has `/health` and interactive docs at `/docs`.
 
-The SQLite database `data/drone_service.db` is created and seeded with simulated
-drones on first start.
+One component at a time: `./scripts/run_service.sh drone|iot|weather|resource|orchestrator`.
+SQLite databases are created under `data/` and seeded with simulated data on first start.
 
 ### Test
 
@@ -73,7 +72,8 @@ drones on first start.
 ./scripts/run_tests.sh
 ```
 
-This runs the Python tests and the offline ServiceNow script logic tests (Node.js 18+).
+This runs the Python tests (all five services, with ServiceNow mocked) and the
+offline ServiceNow script logic tests (Node.js 18+).
 
 ## End-to-end test with Postman
 
@@ -84,9 +84,13 @@ This runs the Python tests and the offline ServiceNow script logic tests (Node.j
 4. Run folders **01 → 04** in order. Folder **02** is the Phase 2 milestone: one
    anomaly creates exactly one ServiceNow Crop Incident, and resending it does not
    create another.
+5. Folder **05** drives the Scenario Control Centre through its API (insect
+   infestation on FARM-102, then reset); folder **06** reads the IoT, Weather and
+   Resource systems.
 
 ## Documentation
 
+* [Scenario Control Centre](docs/scenario-control-centre.md)
 * [Architecture](docs/architecture.md)
 * [API contracts](docs/api-contracts.md)
 * [Data model](docs/data-model.md)
@@ -98,7 +102,12 @@ This runs the Python tests and the offline ServiceNow script logic tests (Node.j
 
 ```
 services/drone_service/   Drone Management System (FastAPI) + tests
-shared/                   common schemas, authentication, ServiceNow client, utilities
+services/iot_service/     IoT Monitoring System (FastAPI) + tests
+services/weather_service/ Weather Monitoring System (FastAPI) + tests
+services/resource_service/ Resource Management System (FastAPI) + tests
+services/orchestrator/    Scenario Orchestrator, presets, Claude drafting + end-to-end tests
+ui/                       Scenario Control Centre (React + Vite + TypeScript)
+shared/                   common schemas, auth, ServiceNow client, outbox, scenario-run framework
 servicenow/               ServiceNow scoped-app scripts, table schema, offline tests
 database/seed_data/       simulated seed data
 postman/                  Postman collection and environment template

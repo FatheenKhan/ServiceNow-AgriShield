@@ -8,12 +8,14 @@ from services.drone_service.app.config import DroneServiceSettings
 from shared.authentication import require_roles
 from shared.integrations.servicenow import ServiceNowClient
 
-ROLE_OPERATOR = "operator"      # Postman, operators, the simulated drone fleet
-ROLE_SERVICENOW = "servicenow"  # the ServiceNow instance calling this service
+ROLE_OPERATOR = "operator"          # Postman, operators, the simulated drone fleet
+ROLE_SERVICENOW = "servicenow"      # the ServiceNow instance calling this service
+ROLE_ORCHESTRATOR = "orchestrator"  # the Scenario Orchestrator
 
-require_operator = require_roles(ROLE_OPERATOR)
+require_operator = require_roles(ROLE_OPERATOR, ROLE_ORCHESTRATOR)
 require_servicenow = require_roles(ROLE_SERVICENOW)
-require_any_client = require_roles(ROLE_OPERATOR, ROLE_SERVICENOW)
+require_orchestrator = require_roles(ROLE_ORCHESTRATOR)
+require_any_client = require_roles(ROLE_OPERATOR, ROLE_SERVICENOW, ROLE_ORCHESTRATOR)
 
 
 def get_settings(request: Request) -> DroneServiceSettings:

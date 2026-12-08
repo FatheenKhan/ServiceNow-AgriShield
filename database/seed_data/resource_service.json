@@ -1,0 +1,16 @@
+{
+  "_note": "SIMULATED depot stock and field officers (fictional names). Application rates are demonstration values, not agronomic advice.",
+  "inventory": [
+    {"resource_id": "RES-NEEM-101", "farm_id": "FARM-101", "name": "Neem-based insecticide", "category": "TREATMENT_SUPPLY", "unit": "L", "quantity_available": 30, "reorder_level": 10, "treats": ["POSSIBLE_INSECT_INFESTATION", "POSSIBLE_PEST_DAMAGE"], "application_rate_per_acre": 2.0},
+    {"resource_id": "RES-FUNGICIDE-101", "farm_id": "FARM-101", "name": "Broad-spectrum fungicide", "category": "TREATMENT_SUPPLY", "unit": "L", "quantity_available": 20, "reorder_level": 8, "treats": ["POSSIBLE_CROP_DISEASE"], "application_rate_per_acre": 1.5},
+    {"resource_id": "RES-SPRAYER-101", "farm_id": "FARM-101", "name": "Knapsack sprayer", "category": "EQUIPMENT", "unit": "unit", "quantity_available": 4, "reorder_level": 1},
+    {"resource_id": "RES-NEEM-102", "farm_id": "FARM-102", "name": "Neem-based insecticide", "category": "TREATMENT_SUPPLY", "unit": "L", "quantity_available": 12, "reorder_level": 5, "treats": ["POSSIBLE_INSECT_INFESTATION", "POSSIBLE_PEST_DAMAGE"], "application_rate_per_acre": 2.0},
+    {"resource_id": "RES-FUNGICIDE-102", "farm_id": "FARM-102", "name": "Broad-spectrum fungicide", "category": "TREATMENT_SUPPLY", "unit": "L", "quantity_available": 10, "reorder_level": 4, "treats": ["POSSIBLE_CROP_DISEASE"], "application_rate_per_acre": 1.5},
+    {"resource_id": "RES-SPRAYER-102", "farm_id": "FARM-102", "name": "Knapsack sprayer", "category": "EQUIPMENT", "unit": "unit", "quantity_available": 2, "reorder_level": 1}
+  ],
+  "officers": [
+    {"officer_id": "OFF-101", "farm_id": "FARM-101", "name": "Kavitha R. (simulated)", "specialisation": "PLANT_PROTECTION", "available": true},
+    {"officer_id": "OFF-102", "farm_id": "FARM-101", "name": "Arun S. (simulated)", "specialisation": "AGRONOMY", "available": true},
+    {"officer_id": "OFF-201", "farm_id": "FARM-102", "name": "Meena K. (simulated)", "specialisation": "PLANT_PROTECTION", "available": true}
+  ]
+}

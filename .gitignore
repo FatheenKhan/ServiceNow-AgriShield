@@ -24,3 +24,7 @@ venv/
 .vscode/
 .DS_Store
 node_modules/
+
+# UI build output
+ui/dist/
+*.tsbuildinfo

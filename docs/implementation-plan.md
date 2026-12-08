@@ -13,7 +13,8 @@ ServiceNow client.
 |---|---|
 | 1 Foundation | **Done**: structure, configuration via `.env`, shared envelope schemas, API-key auth, correlation IDs, error format, logging, SQLite |
 | 2 First end-to-end integration | **Built, waiting for PDI verification**: drone service complete with tests; ServiceNow scripts written and tested offline; Postman collection ready. Milestone is met only when Postman folder 02 passes against the real PDI |
-| 3 IoT, Weather, Resource services | Not started (blocked on the Phase 2 milestone) |
+| Scenario Control Centre | **Built** (branch `claude/scenario-control-centre`): IoT, Weather and Resource services, Scenario Orchestrator with presets and optional Claude drafting, React UI. Rehearsed end to end against a local ServiceNow stub. See [scenario-control-centre.md](scenario-control-centre.md) |
+| 3 IoT, Weather, Resource in ServiceNow | Not started: event processor, farm, users, AGRI numbering ([list](scenario-control-centre.md#still-needed-on-the-servicenow-side)) |
 | 4 Flow Designer orchestration | Not started |
 | 5 Investigation service | Not started |
 | 6 Dashboard and demo | Not started |
@@ -27,6 +28,15 @@ ServiceNow client.
 | ES5 parse of all ServiceNow scripts | passing | Scripts load in either JavaScript mode |
 | Local rehearsal: Postman collection run with newman against the drone service and the ServiceNow scripts on mocks | passing | Collection, drone service and script logic work together |
 | **Postman against the real PDI** | **pending: needs your PDI** | The actual milestone |
+
+## How the Scenario Control Centre was verified
+
+| Check | Result | What it proves |
+|---|---|---|
+| `pytest` (all five services; ServiceNow mocked) | passing | Each system's rules, auth, outbox, scenario activation, reset and rollback |
+| Orchestrator end-to-end tests (the four real apps in-process, simulated ServiceNow) | passing | Same IDs across systems, all three presets, supersede, rollback, ServiceNow down |
+| Live rehearsal: all services on localhost, `scripts/local_servicenow_stub.py`, UI driven with Playwright | passing | UI, polling, run timeline, reset dialog and live state work against running services |
+| **Real PDI** | **pending: ServiceNow phase** | ServiceNow accepts the new event types |
 
 ## Decisions and assumptions
 
@@ -48,7 +58,7 @@ ServiceNow client.
 6. **Correlation**: same correlation ID + same farm + open incident → evidence is
    added to the existing incident instead of opening a new one.
 
-## Phase 3 preview (after the milestone passes)
+## Next: ServiceNow phase
 
 * IoT, Weather and Resource services reusing `shared/` (auth, envelope, client).
 * ServiceNow: Sensor and Sensor Reading tables; new event types

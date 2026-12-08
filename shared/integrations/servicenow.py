@@ -271,3 +271,29 @@ class ServiceNowClient:
         if not last.success:
             logger.error("%s %s failed after %d attempt(s): %s", method, path, last.attempts, last.error)
         return last
+
+
+def load_servicenow_settings(service_env_prefix: str) -> ServiceNowSettings:
+    """Shared ``SERVICENOW_*`` settings, with this service's own integration user.
+
+    Each external system authenticates to ServiceNow as its own integration user
+    (ServiceNow checks that the user matches the event's ``source_system``), set via
+    ``<PREFIX>SERVICENOW_USERNAME`` / ``<PREFIX>SERVICENOW_PASSWORD``, for example
+    ``IOT_SERVICE_SERVICENOW_USERNAME``. They fall back to ``SERVICENOW_USERNAME`` /
+    ``SERVICENOW_PASSWORD``.
+    """
+
+    class _ServiceCredentials(BaseSettings):
+        model_config = SettingsConfigDict(env_prefix=f"{service_env_prefix}SERVICENOW_", env_file=".env", extra="ignore")
+
+        username: str = ""
+        password: SecretStr = SecretStr("")
+
+    base = ServiceNowSettings()
+    creds = _ServiceCredentials()
+    updates: dict = {}
+    if creds.username:
+        updates["username"] = creds.username
+    if creds.password.get_secret_value():
+        updates["password"] = creds.password
+    return base.model_copy(update=updates)

@@ -28,11 +28,11 @@ def test_wrong_role_is_403(client):
 def test_seeded_drones_are_listed(client):
     body = client.get("/api/v1/drones", headers=OPERATOR).json()
     assert body["simulated_data"] is True
-    assert [d["drone_id"] for d in body["drones"]] == ["DRONE-001", "DRONE-002", "DRONE-003"]
+    assert [d["drone_id"] for d in body["drones"]] == ["DRONE-001", "DRONE-002", "DRONE-003", "DRONE-201"]
 
 
 def test_available_applies_battery_availability_and_maintenance(client):
-    body = client.get("/api/v1/drones/available", headers=OPERATOR).json()
+    body = client.get("/api/v1/drones/available", params={"farm_id": "FARM-101"}, headers=OPERATOR).json()
     # DRONE-002 is charging at 22%, DRONE-003 is due for maintenance.
     assert [d["drone_id"] for d in body["drones"]] == ["DRONE-001"]
 

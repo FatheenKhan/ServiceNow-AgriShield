@@ -24,6 +24,7 @@ from shared.integrations.servicenow import ServiceNowSettings
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OPERATOR_KEY = "test-operator-key-0123456789"
 SERVICENOW_KEY = "test-servicenow-key-0123456789"
+ORCHESTRATOR_KEY = "test-orchestrator-key-0123456789"
 EVENTS_PATH = "/api/x_test_agrishield/agrishield/v1/events"
 AUTH_PATH = "/api/x_test_agrishield/agrishield/v1/missions/{mission_number}/authorization"
 
@@ -89,6 +90,7 @@ def make_client(tmp_path, fake_servicenow):
             database_url=f"sqlite:///{tmp_path / 'drone_test.db'}",
             api_key=OPERATOR_KEY,
             servicenow_client_api_key=SERVICENOW_KEY,
+            orchestrator_api_key=ORCHESTRATOR_KEY,
             seed_file=str(REPO_ROOT / "database/seed_data/drone_service.json"),
             min_mission_battery_percent=min_battery,
         )
@@ -121,6 +123,7 @@ def client(make_client) -> TestClient:
 
 OPERATOR = {"X-API-Key": OPERATOR_KEY}
 SERVICENOW = {"X-API-Key": SERVICENOW_KEY}
+ORCHESTRATOR = {"X-API-Key": ORCHESTRATOR_KEY}
 
 
 def anomaly_event(**overrides) -> dict:

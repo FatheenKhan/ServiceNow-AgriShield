@@ -1,0 +1,27 @@
+{
+  "scenario_key": "INSECT_INFESTATION",
+  "title": "Insect infestation - treatment stock short",
+  "summary": "Drone detects a possible insect infestation on 4.5 of 15 acres at Green Valley Farm. Drone available, weather suitable, but neem insecticide stock is insufficient.",
+  "source": "PRESET",
+  "farm": {"farm_id": "FARM-102", "farm_name": "Green Valley Farm", "farmer_name": "Lakshmi P. (simulated)", "location": "Thanjavur, Tamil Nadu", "crop_type": "Paddy", "total_area_acres": 15},
+  "drone": {"drone_id": "DRONE-201", "battery_level": 92, "latitude": 10.7867, "longitude": 79.1378, "availability": "AVAILABLE", "maintenance_status": "OPERATIONAL"},
+  "observation": {"kind": "ANOMALY", "anomaly_type": "POSSIBLE_INSECT_INFESTATION", "confidence": 0.91, "affected_area_acres": 4.5, "vegetation_index": 0.42, "notes": "Simulated: patchy leaf damage in the east block."},
+  "sensors": [{"sensor_id": "SENSOR-301", "readings": {"SOIL_MOISTURE": 41, "TEMPERATURE": 29, "HUMIDITY": 68, "WATER_LEVEL": 60}}],
+  "weather": {
+    "current": {"condition": "CLEAR", "temperature_c": 29, "humidity_pct": 66, "wind_speed_kmph": 10, "rainfall_probability_pct": 15},
+    "forecast": [{"starts_in_hours": 3, "condition": "CLEAR", "temperature_c": 30, "wind_speed_kmph": 11, "rainfall_probability_pct": 15}]
+  },
+  "resources": {
+    "inventory": [
+      {"resource_id": "RES-NEEM-102", "name": "Neem-based insecticide", "category": "TREATMENT_SUPPLY", "unit": "L", "quantity_available": 3, "reorder_level": 5, "treats": ["POSSIBLE_INSECT_INFESTATION", "POSSIBLE_PEST_DAMAGE"], "application_rate_per_acre": 2.0},
+      {"resource_id": "RES-SPRAYER-102", "name": "Knapsack sprayer", "category": "EQUIPMENT", "unit": "unit", "quantity_available": 2, "reorder_level": 1}
+    ],
+    "officers": [{"officer_id": "OFF-201", "name": "Meena K. (simulated)", "specialisation": "PLANT_PROTECTION", "available": true}]
+  },
+  "expected_outcome": [
+    "Drone system sends CROP_ANOMALY_DETECTED",
+    "Resource system: 9 L required (2 L/ac x 4.5 ac), 3 L available - INSUFFICIENT",
+    "Weather: SUITABLE",
+    "ServiceNow: High-priority Crop Incident (AGRI...), inspection mission awaiting human approval, resource request"
+  ]
+}

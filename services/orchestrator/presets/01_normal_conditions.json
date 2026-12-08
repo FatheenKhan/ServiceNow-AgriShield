@@ -1,0 +1,27 @@
+{
+  "scenario_key": "NORMAL_CONDITIONS",
+  "title": "Normal conditions - routine survey",
+  "summary": "Routine drone survey of Vetri Paddy Farm finds no anomaly. Sensors are within thresholds, weather is suitable and stock is sufficient.",
+  "source": "PRESET",
+  "farm": {"farm_id": "FARM-101", "farm_name": "Vetri Paddy Farm", "farmer_name": "Murugan V. (simulated)", "location": "Thanjavur, Tamil Nadu", "crop_type": "Paddy", "total_area_acres": 50},
+  "drone": {"drone_id": "DRONE-001", "battery_level": 88, "latitude": 10.787, "longitude": 79.1378, "availability": "AVAILABLE", "maintenance_status": "OPERATIONAL"},
+  "observation": {"kind": "SURVEY", "surveyed_area_acres": 50, "vegetation_index": 0.74, "notes": "Simulated routine survey; canopy uniform."},
+  "sensors": [{"sensor_id": "SENSOR-205", "readings": {"SOIL_MOISTURE": 38, "TEMPERATURE": 31, "HUMIDITY": 62, "WATER_LEVEL": 55}}],
+  "weather": {
+    "current": {"condition": "CLEAR", "temperature_c": 30, "humidity_pct": 64, "wind_speed_kmph": 12, "rainfall_probability_pct": 20},
+    "forecast": [{"starts_in_hours": 3, "condition": "PARTLY_CLOUDY", "temperature_c": 31, "wind_speed_kmph": 13, "rainfall_probability_pct": 20}]
+  },
+  "resources": {
+    "inventory": [
+      {"resource_id": "RES-NEEM-101", "name": "Neem-based insecticide", "category": "TREATMENT_SUPPLY", "unit": "L", "quantity_available": 30, "reorder_level": 10, "treats": ["POSSIBLE_INSECT_INFESTATION", "POSSIBLE_PEST_DAMAGE"], "application_rate_per_acre": 2.0},
+      {"resource_id": "RES-FUNGICIDE-101", "name": "Broad-spectrum fungicide", "category": "TREATMENT_SUPPLY", "unit": "L", "quantity_available": 20, "reorder_level": 8, "treats": ["POSSIBLE_CROP_DISEASE"], "application_rate_per_acre": 1.5}
+    ],
+    "officers": [{"officer_id": "OFF-101", "name": "Kavitha R. (simulated)", "specialisation": "PLANT_PROTECTION", "available": true}]
+  },
+  "expected_outcome": [
+    "Drone system sends CROP_SURVEY_COMPLETED",
+    "IoT: no threshold breach, no alert",
+    "Weather: SUITABLE, no alert",
+    "ServiceNow records the survey; no Crop Incident"
+  ]
+}

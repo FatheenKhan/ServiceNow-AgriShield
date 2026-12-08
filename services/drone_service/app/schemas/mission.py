@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_valid
 
 from services.drone_service.app.models.enums import MissionStatus, MissionType
 from shared.schemas.events import validate_utc
-from shared.utilities.ids import CORRELATION_ID_PATTERN, DRONE_ID_PATTERN, FARM_ID_PATTERN
+from shared.utilities.ids import CORRELATION_ID_PATTERN, DRONE_ID_PATTERN, FARM_ID_PATTERN, SCENARIO_ID_PATTERN
 from shared.utilities.time import to_iso_utc
 
 SERVICENOW_NUMBER_PATTERN = r"^[A-Z]{2,8}[0-9]{4,12}$"
@@ -30,6 +30,7 @@ class MissionCreateRequest(BaseModel):
     target_area_acres: float | None = Field(default=None, gt=0, le=100000)
     scheduled_time: datetime | None = None
     correlation_id: str | None = Field(default=None, pattern=CORRELATION_ID_PATTERN)
+    scenario_id: str | None = Field(default=None, pattern=SCENARIO_ID_PATTERN)
 
     @field_validator("scheduled_time")
     @classmethod
@@ -58,6 +59,7 @@ class MissionResponse(BaseModel):
     approved_by: str
     approved_at: str
     correlation_id: str | None
+    scenario_id: str | None = None
     scheduled_time: datetime | None
     started_at: datetime | None
     completed_at: datetime | None

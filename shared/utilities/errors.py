@@ -14,6 +14,7 @@ as required by the integration contract.
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -44,16 +45,21 @@ def error_body(code: str, message: str, details: Any = None) -> dict[str, Any]:
     return {"error": error, "correlation_id": get_correlation_id()}
 
 
+_UNION_TAG = re.compile(r"^[A-Z][A-Z0-9_]+$")
+
+
+def _field_path(loc: tuple) -> str:
+    # Drop the "body" prefix and discriminated-union tags (e.g. CROP_ANOMALY_DETECTED);
+    # field names are lower-case, so upper-case parts are always tags.
+    parts = [str(p) for p in loc if p != "body" and not (isinstance(p, str) and _UNION_TAG.match(p))]
+    return ".".join(parts)
+
+
 def _validation_details(exc: RequestValidationError) -> list[dict[str, Any]]:
     details = []
     for err in exc.errors():
         # Deliberately omit the rejected input value: it may contain secrets.
-        details.append(
-            {
-                "field": ".".join(str(part) for part in err.get("loc", ()) if part != "body"),
-                "message": err.get("msg", "Invalid value"),
-            }
-        )
+        details.append({"field": _field_path(err.get("loc", ())), "message": err.get("msg", "Invalid value")})
     return details
 
 

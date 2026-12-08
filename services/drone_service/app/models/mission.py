@@ -26,6 +26,7 @@ class Mission(Base):
     approved_by: Mapped[str] = mapped_column(String(100))
     approved_at: Mapped[str] = mapped_column(String(32))
     correlation_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    scenario_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     scheduled_time: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     started_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)

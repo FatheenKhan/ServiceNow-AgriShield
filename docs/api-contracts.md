@@ -258,3 +258,43 @@ GET /api/<scope>/agrishield/v1/missions/{mission_number}/authorization
 
 The drone service already implements the client side of this contract; until the
 ServiceNow resource exists, every mission request is refused.
+
+## 5. Scenario Control Centre additions
+
+Each system's full contract is in its OpenAPI page (`http://127.0.0.1:800X/docs`).
+
+### Envelope
+
+Optional `scenario_id`: 1 to 64 letters, digits or `. _ : -`. The orchestrator uses `SCN-` followed by 12 hex characters. It is present only on events
+from a scenario run. When present, the system checks that it is the farm's active
+run and uses that run's correlation ID (`409 SCENARIO_NOT_ACTIVE`,
+`400 CORRELATION_MISMATCH`). Empty optional fields are omitted from the JSON.
+
+### New event types
+
+| `event_type` | Source | `data` fields |
+|---|---|---|
+| `CROP_SURVEY_COMPLETED` | Drone | `drone_id`, `surveyed_area_acres`, `result` = `NO_ANOMALY_DETECTED`, `vegetation_index`?, `notes`? |
+| `SENSOR_THRESHOLD_BREACHED` | IoT | `sensor_id`, `reading_type`, `value`, `unit`, `threshold`, `comparison` (`BELOW`/`ABOVE`), `recorded_at` |
+| `WEATHER_ALERT` | Weather | `condition`, `temperature_c`, `wind_speed_kmph`, `rainfall_probability_pct`, `flight_suitability` (`MARGINAL`/`UNSUITABLE`), `reasons` |
+
+`CROP_ANOMALY_DETECTED` gains the optional `vegetation_index` and the anomaly type
+`POSSIBLE_INSECT_INFESTATION`.
+
+### Scenario runs (all four systems)
+
+| Method | Path | Caller | Result |
+|---|---|---|---|
+| POST | `/api/v1/scenario-runs` | orchestrator key only | `201` activated: the farm is snapshotted, then the scenario state is applied. `200` for an identical repeat. `409 SCENARIO_CONFLICT` for the same ID with different content. A farm's earlier active run becomes `SUPERSEDED` |
+| POST | `/api/v1/scenario-runs/{id}/reset` | orchestrator key only | `200`: snapshot restored, status `RESET` |
+| GET | `/api/v1/scenario-runs`, `/{id}` | any client | runs with their status and the applied state |
+
+Body: `scenario_id`, `scenario_key`, `farm_id`, `correlation_id`, `started_by`?,
+`state` (system-specific: drones / sensors / weather current and forecast / inventory,
+officers and treatment check).
+
+### Resource requests
+
+`PATCH /api/v1/resource-requests/{id}` with `status: APPROVED` is accepted only from
+the ServiceNow client key and needs `approval_reference`
+(`403 APPROVAL_REQUIRES_SERVICENOW`, `400 APPROVAL_REFERENCE_REQUIRED`).

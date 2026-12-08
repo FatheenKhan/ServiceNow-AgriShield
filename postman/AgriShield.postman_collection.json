@@ -1145,9 +1145,640 @@
           ]
         }
       ]
+    },
+    {
+      "name": "05 Scenario Control Centre (orchestrator, localhost only)",
+      "description": "Same flow as the Control Centre UI: the orchestrator activates all four simulated systems with one scenario_id / farm_id / correlation_id, then the systems send their events to ServiceNow. Runs are asynchronous: resend 'Get run' until busy is false.",
+      "item": [
+        {
+          "name": "Systems reachable",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{orchestrator_base_url}}/api/systems",
+              "host": [
+                "{{orchestrator_base_url}}"
+              ],
+              "path": [
+                "api",
+                "systems"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('all four systems reachable', () => pm.expect(pm.response.json().systems.every(s => s.reachable)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Presets (stores the insect infestation preset)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{orchestrator_base_url}}/api/scenarios",
+              "host": [
+                "{{orchestrator_base_url}}"
+              ],
+              "path": [
+                "api",
+                "scenarios"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json().scenarios.find(s => s.scenario_key === 'INSECT_INFESTATION');",
+                  "pm.test('insect infestation preset present', () => pm.expect(p).to.be.an('object'));",
+                  "pm.collectionVariables.set('scenario_config', JSON.stringify(p));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preview and validate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{orchestrator_base_url}}/api/scenarios/preview",
+              "host": [
+                "{{orchestrator_base_url}}"
+              ],
+              "path": [
+                "api",
+                "scenarios",
+                "preview"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"config\": {{scenario_config}}, \"started_by\": \"Postman\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('configuration valid', () => pm.expect(b.valid).to.eql(true));",
+                  "pm.test('four payloads', () => pm.expect(Object.keys(b.payloads)).to.have.members(['drone','iot','weather','resource']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Start run",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{orchestrator_base_url}}/api/runs",
+              "host": [
+                "{{orchestrator_base_url}}"
+              ],
+              "path": [
+                "api",
+                "runs"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"config\": {{scenario_config}}, \"started_by\": \"Postman\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 202', () => pm.response.to.have.status(202));",
+                  "pm.collectionVariables.set('scenario_id', pm.response.json().scenario_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get run (resend until busy is false)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{orchestrator_base_url}}/api/runs/{{scenario_id}}",
+              "host": [
+                "{{orchestrator_base_url}}"
+              ],
+              "path": [
+                "api",
+                "runs",
+                "{{scenario_id}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('run finished (resend if still busy)', () => pm.expect(r.busy).to.eql(false));",
+                  "pm.test('scenario active', () => pm.expect(r.status).to.eql('ACTIVE'));",
+                  "pm.test('ServiceNow incident number returned', () => pm.expect(r.results.servicenow.incident_numbers.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Live state of FARM-102",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{orchestrator_base_url}}/api/farms/FARM-102/state",
+              "host": [
+                "{{orchestrator_base_url}}"
+              ],
+              "path": [
+                "api",
+                "farms",
+                "FARM-102",
+                "state"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset run",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{orchestrator_base_url}}/api/runs/{{scenario_id}}/reset",
+              "host": [
+                "{{orchestrator_base_url}}"
+              ],
+              "path": [
+                "api",
+                "runs",
+                "{{scenario_id}}",
+                "reset"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 202', () => pm.response.to.have.status(202));",
+                  "pm.test('resetting', () => pm.expect(pm.response.json().status).to.eql('RESETTING'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 IoT, Weather and Resource systems (simulated)",
+      "item": [
+        {
+          "name": "IoT health (no auth)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{iot_base_url}}/health",
+              "host": [
+                "{{iot_base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('simulated system flagged', () => pm.expect(pm.response.json().simulated_system).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IoT thresholds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{iot_base_url}}/api/v1/thresholds",
+              "host": [
+                "{{iot_base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "thresholds"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-API-Key"
+                },
+                {
+                  "key": "value",
+                  "value": "{{iot_api_key}}"
+                },
+                {
+                  "key": "in",
+                  "value": "header"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IoT latest readings FARM-101",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{iot_base_url}}/api/v1/farms/FARM-101/readings/latest",
+              "host": [
+                "{{iot_base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "farms",
+                "FARM-101",
+                "readings",
+                "latest"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-API-Key"
+                },
+                {
+                  "key": "value",
+                  "value": "{{iot_api_key}}"
+                },
+                {
+                  "key": "in",
+                  "value": "header"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Weather health (no auth)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{weather_base_url}}/health",
+              "host": [
+                "{{weather_base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Weather flight suitability FARM-101",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{weather_base_url}}/api/v1/flight-suitability/FARM-101",
+              "host": [
+                "{{weather_base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "flight-suitability",
+                "FARM-101"
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-API-Key"
+                },
+                {
+                  "key": "value",
+                  "value": "{{weather_api_key}}"
+                },
+                {
+                  "key": "in",
+                  "value": "header"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('deterministic rules', () => pm.expect(pm.response.json().rule_source).to.eql('DETERMINISTIC_RULES'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resource health (no auth)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{resource_base_url}}/health",
+              "host": [
+                "{{resource_base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resource inventory FARM-102",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{resource_base_url}}/api/v1/inventory?farm_id=FARM-102",
+              "host": [
+                "{{resource_base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory"
+              ],
+              "query": [
+                {
+                  "key": "farm_id",
+                  "value": "FARM-102"
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-API-Key"
+                },
+                {
+                  "key": "value",
+                  "value": "{{resource_api_key}}"
+                },
+                {
+                  "key": "in",
+                  "value": "header"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resource treatment plan (4.5 ac pest damage, FARM-102)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{resource_base_url}}/api/v1/treatment-plan?farm_id=FARM-102&anomaly_type=POSSIBLE_PEST_DAMAGE&affected_area_acres=4.5",
+              "host": [
+                "{{resource_base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "treatment-plan"
+              ],
+              "query": [
+                {
+                  "key": "farm_id",
+                  "value": "FARM-102"
+                },
+                {
+                  "key": "anomaly_type",
+                  "value": "POSSIBLE_PEST_DAMAGE"
+                },
+                {
+                  "key": "affected_area_acres",
+                  "value": "4.5"
+                }
+              ]
+            },
+            "auth": {
+              "type": "apikey",
+              "apikey": [
+                {
+                  "key": "key",
+                  "value": "X-API-Key"
+                },
+                {
+                  "key": "value",
+                  "value": "{{resource_api_key}}"
+                },
+                {
+                  "key": "in",
+                  "value": "header"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "auth": {
     "type": "noauth"
-  }
+  },
+  "variable": [
+    {
+      "key": "scenario_config",
+      "value": ""
+    },
+    {
+      "key": "scenario_id",
+      "value": ""
+    }
+  ]
 }

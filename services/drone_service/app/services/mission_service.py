@@ -73,6 +73,7 @@ def create_mission(
         approved_by=approval.approved_by,
         approved_at=approval.approved_at,
         correlation_id=request.correlation_id or correlation_id,
+        scenario_id=request.scenario_id,
         scheduled_time=request.scheduled_time or utc_now(),
     )
     drone.availability = DroneAvailability.ASSIGNED.value

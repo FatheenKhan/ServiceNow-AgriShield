@@ -30,6 +30,16 @@
       "longitude": 78.6897,
       "availability": "AVAILABLE",
       "maintenance_status": "MAINTENANCE_DUE"
+    },
+    {
+      "drone_id": "DRONE-201",
+      "farm_id": "FARM-102",
+      "model": "Simulated survey quadcopter Q-1",
+      "battery_level": 92,
+      "latitude": 10.7867,
+      "longitude": 79.1378,
+      "availability": "AVAILABLE",
+      "maintenance_status": "OPERATIONAL"
     }
   ]
 }

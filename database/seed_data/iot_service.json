@@ -1,0 +1,32 @@
+{
+  "_note": "SIMULATED demonstration sensors. Baseline readings are recorded once, when the sensor is first seeded.",
+  "sensors": [
+    {
+      "sensor_id": "SENSOR-205",
+      "farm_id": "FARM-101",
+      "name": "Vetri north field station",
+      "field_zone": "North paddy block",
+      "measures": ["SOIL_MOISTURE", "TEMPERATURE", "HUMIDITY", "WATER_LEVEL"],
+      "status": "ACTIVE",
+      "baseline_readings": {"SOIL_MOISTURE": 38, "TEMPERATURE": 31, "HUMIDITY": 62, "WATER_LEVEL": 55}
+    },
+    {
+      "sensor_id": "SENSOR-206",
+      "farm_id": "FARM-101",
+      "name": "Vetri south field station",
+      "field_zone": "South paddy block",
+      "measures": ["SOIL_MOISTURE", "TEMPERATURE", "HUMIDITY"],
+      "status": "ACTIVE",
+      "baseline_readings": {"SOIL_MOISTURE": 36, "TEMPERATURE": 31, "HUMIDITY": 60}
+    },
+    {
+      "sensor_id": "SENSOR-301",
+      "farm_id": "FARM-102",
+      "name": "Green Valley field station",
+      "field_zone": "East paddy block",
+      "measures": ["SOIL_MOISTURE", "TEMPERATURE", "HUMIDITY", "WATER_LEVEL"],
+      "status": "ACTIVE",
+      "baseline_readings": {"SOIL_MOISTURE": 41, "TEMPERATURE": 29, "HUMIDITY": 68, "WATER_LEVEL": 60}
+    }
+  ]
+}

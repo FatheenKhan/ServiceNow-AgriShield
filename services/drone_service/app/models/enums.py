@@ -33,8 +33,4 @@ class MissionStatus(str, Enum):
     CANCELLED = "CANCELLED"
 
 
-class DeliveryStatus(str, Enum):
-    PENDING = "PENDING"                  # stored, not yet delivered
-    DELIVERED = "DELIVERED"              # ServiceNow accepted it (2xx)
-    DELIVERY_FAILED = "DELIVERY_FAILED"  # ServiceNow unreachable / 5xx after retries / not configured
-    REJECTED = "REJECTED"                # ServiceNow refused it (4xx); fix the cause, then redeliver
+from shared.integrations.outbox import DeliveryStatus  # noqa: E402,F401  (re-export)

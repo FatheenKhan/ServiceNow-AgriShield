@@ -16,12 +16,21 @@ from fastapi import FastAPI
 from services.drone_service.app import models  # noqa: F401  (register tables)
 from services.drone_service.app.config import SERVICE_NAME, DroneServiceSettings
 from services.drone_service.app.database import Base, build_engine, build_session_factory
-from services.drone_service.app.dependencies import ROLE_OPERATOR, ROLE_SERVICENOW
+from services.drone_service.app.dependencies import (
+    ROLE_OPERATOR,
+    ROLE_ORCHESTRATOR,
+    ROLE_SERVICENOW,
+    require_any_client,
+    require_orchestrator,
+)
+from services.drone_service.app.models import ScenarioRun
 from services.drone_service.app.routes import drones, events, health, integration_logs, missions
 from services.drone_service.app.seed import seed_drones
 from services.drone_service.app.services.approval_verifier import ApprovalVerifier, ServiceNowApprovalVerifier
+from services.drone_service.app.services.scenario_adapter import DroneScenarioActivation, DroneScenarioAdapter
 from shared.authentication import ApiClient, ApiKeyAuthenticator
-from shared.integrations.servicenow import ServiceNowClient, ServiceNowSettings
+from shared.integrations.servicenow import ServiceNowClient, ServiceNowSettings, load_servicenow_settings
+from shared.scenarios.framework import build_scenario_router
 from shared.utilities.correlation import CorrelationIdMiddleware
 from shared.utilities.errors import register_exception_handlers
 from shared.utilities.logging import configure_logging
@@ -44,7 +53,7 @@ def create_app(
     sleep: Callable[[float], None] = time.sleep,
 ) -> FastAPI:
     settings = settings or DroneServiceSettings()
-    servicenow_settings = servicenow_settings or ServiceNowSettings()
+    servicenow_settings = servicenow_settings or load_servicenow_settings("DRONE_SERVICE_")
     configure_logging(SERVICE_NAME, settings.log_level)
 
     app = FastAPI(
@@ -68,6 +77,10 @@ def create_app(
         settings.servicenow_client_api_key.get_secret_value(),
         ApiClient("servicenow", frozenset({ROLE_SERVICENOW})),
     )
+    authenticator.register(
+        settings.orchestrator_api_key.get_secret_value(),
+        ApiClient("orchestrator", frozenset({ROLE_ORCHESTRATOR})),
+    )
 
     servicenow_client = ServiceNowClient(servicenow_settings, transport=servicenow_transport, sleep=sleep)
 
@@ -83,4 +96,13 @@ def create_app(
     app.include_router(events.router)
     app.include_router(missions.router)
     app.include_router(integration_logs.router)
+    app.include_router(
+        build_scenario_router(
+            DroneScenarioAdapter(settings.min_mission_battery_percent),
+            DroneScenarioActivation,
+            ScenarioRun,
+            require_orchestrator,
+            require_any_client,
+        )
+    )
     return app

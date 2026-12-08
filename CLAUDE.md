@@ -1106,16 +1106,101 @@ Do not allow AI to approve or execute safety-sensitive operations.
 
 Keep the system simple, modular, reliable, and suitable for a live technical meetup demonstration.
 
-### First Task
+### Current Task
 
-Start by inspecting the existing repository and preparing a technical implementation plan.
+Sections 20-21 supersede earlier sections where they conflict (development order,
+interfaces, scenarios). Follow the development order in section 20.6.
 
-Then implement **Phase 1 and Phase 2 only**.
+---
 
-The first priority is a complete working integration:
+## 20. Architecture Update — Scenario Control Centre (December 2026)
 
-**Postman → Drone Management API → ServiceNow Scripted REST API → Crop Incident creation → Successful API response.**
+The final project has **two connected interfaces**:
 
-Do not begin all four external systems simultaneously.
+1. **AgriShield Scenario Control Centre** — a separate React web application where the
+   presenter selects scenarios, describes situations to Claude, previews generated
+   data, validates, runs and resets simulations.
+2. **AgriShield Operations Workspace in ServiceNow** — where incidents, farms, drone
+   missions, sensor alerts, approvals, resource requests and outcomes are managed.
 
-Do not proceed to Phase 3 until the first end-to-end integration has been tested successfully.
+ServiceNow must not merely receive payloads: it is the operational platform where the
+agricultural workflow is managed (records, flows, approvals, dashboard).
+
+### 20.1 Components
+
+| Layer | Technology | Local port |
+|---|---|---|
+| Scenario Control Centre | React (Vite, TypeScript), served by the orchestrator | 8000 |
+| Scenario Orchestrator | Python FastAPI + SQLite | 8000 |
+| Drone Management (simulated) | FastAPI + SQLite | 8001 |
+| IoT Monitoring (simulated) | FastAPI + SQLite | 8002 |
+| Weather Monitoring (simulated) | FastAPI + SQLite | 8003 |
+| Resource Management (simulated) | FastAPI + SQLite | 8004 |
+| Enterprise platform | ServiceNow PDI scoped app | — |
+
+### 20.2 One scenario configuration
+
+A scenario is **one configuration** (farm and farmer, area and crop, drone condition,
+IoT readings, weather, resource inventory). The orchestrator validates it as a whole and
+distributes the relevant part to each system. All four systems and every event use the
+same `scenario_id` (one per run), `farm_id` and `correlation_id`, so the systems can
+never contradict each other. Derived values (flight suitability, threshold breaches,
+stock shortages) are computed by the owning system's deterministic rules, never taken
+from the configuration or from AI.
+
+Execution sequence: generate → preview the four payloads → validate → activate in all
+four systems → send events to ServiceNow → ServiceNow workflows run → results shown in
+both interfaces.
+
+### 20.3 Scenario generation
+
+* Three preset scenarios (section 21) work without any AI.
+* Claude API generation of custom scenarios is a pluggable generator. **No Anthropic API
+  key is available yet**: the UI shows Claude generation as not configured until
+  `ANTHROPIC_API_KEY` is set. Claude output must pass the same validation as presets.
+* Claude generates simulated input data only. It never approves, never launches
+  missions, never overrides deterministic rules.
+
+### 20.4 Isolation and reset
+
+* Each run has its own `scenario_id` and `correlation_id`; ServiceNow correlates events
+  only within the same run, so records from other runs never affect a new run.
+* Only one active run per farm. Starting a new run on a farm resets the previous one.
+* **Reset never deletes ServiceNow records.** Records stay for audit, are marked as
+  belonging to a reset run, are excluded from active counts and dashboards, and pending
+  approvals of a reset run are cancelled.
+* Each external system restores the farm's state captured when the run was activated.
+
+### 20.5 Connectivity
+
+ServiceNow reaches the local services through a tunnel (Cloudflare Tunnel or ngrok) on
+the presenter's laptop. All external service URLs in ServiceNow are configurable.
+
+### 20.6 Development order
+
+1. React Scenario Control Centre UI.
+2. FastAPI Scenario Orchestrator.
+3. Claude API scenario generation (when a key is available).
+4. The four external systems.
+5. Scenario activation, payload validation and reset.
+6. ServiceNow scoped application and data model.
+7. Connect all external APIs to ServiceNow.
+8. Flow Designer workflows and approval logic.
+9. ServiceNow Operations Workspace and dashboard.
+10. Test all three scenarios end to end.
+
+Do not polish dashboards before the first end-to-end scenario works: first prove that
+selecting a scenario changes all four external systems and creates the correct incident
+in ServiceNow.
+
+## 21. Demonstration Scenarios
+
+All values are simulated.
+
+| # | Key | Farm | Situation | Expected ServiceNow outcome |
+|---|---|---|---|---|
+| 1 | `NORMAL_CONDITIONS` | FARM-101 Vetri Paddy Farm (50 ac) | Routine drone survey finds no anomaly; sensors normal; weather suitable; stock sufficient | Survey recorded, no incident |
+| 2 | `INSECT_INFESTATION` | FARM-102 Green Valley Farm (15 ac, paddy) | Possible insect infestation on 4.5 ac; drone available; weather suitable; treatment stock insufficient | High-priority Crop Incident, inspection mission awaiting approval, resource request |
+| 3 | `DRONE_SAFETY` | FARM-101 Vetri Paddy Farm | Possible crop disease on 4.5 ac; low soil moisture; possible heavy rain makes flight unsuitable | Crop Incident; drone mission blocked by weather rule; field inspection task instead |
+
+Crop Incident numbers use the prefix `AGRI` (e.g. `AGRI0001002`).

@@ -52,6 +52,12 @@ sequenceDiagram
     D-->>P: 201 {delivery_status: DELIVERED, servicenow: {...}}
 ```
 
+## Scenario Control Centre
+
+A local React UI and FastAPI orchestrator (port 8000, localhost only) set up one scenario
+across all four systems with a shared `scenario_id`, `farm_id` and `correlation_id`, then
+ask the systems to send their events. See [scenario-control-centre.md](scenario-control-centre.md).
+
 ## Responsibilities
 
 | Component | Owns | Does not |
@@ -110,6 +116,9 @@ to the open incident (`CORRELATED`) as additional evidence.
 
 ```
 services/drone_service/   FastAPI app (routes, models, schemas, services) + tests
+services/iot_service/, weather_service/, resource_service/   the other simulated systems
+services/orchestrator/    Scenario Orchestrator (presets, Claude drafting, runs)
+ui/                       Scenario Control Centre (React)
 shared/                   envelope schemas, API-key auth, ServiceNow client, utilities
 servicenow/               Script Includes, Scripted REST script, background scripts,
                           table schema, offline logic tests (mocks)
