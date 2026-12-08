@@ -180,6 +180,7 @@ with `<scope>.`:
 | `<scope>.source_user.DRONE_MANAGEMENT` | string | `agrishield.drone.integration` | Only this user may publish events with `source_system = DRONE_MANAGEMENT`. Anyone else, including `admin`, gets **403**. |
 | `<scope>.events.max_future_skew_minutes` | integer | `10` | Reject events dated too far in the future. |
 | `<scope>.events.max_payload_length` | integer | `16000` | Maximum request body size. |
+| `<scope>.table_name.<suffix>` *(optional)* | string | e.g. `integration_logs` | Only if a table was created under a different name and you don't want to recreate it: the part of the actual name after `<scope>_`, e.g. `<scope>.table_name.integration_log`. Also set `TABLE_NAMES` in `create_columns.js`. |
 
 ## 5. Integration user
 

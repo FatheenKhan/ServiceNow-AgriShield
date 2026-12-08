@@ -307,3 +307,20 @@ test('AgriShieldConfig refuses to run outside an application scope', () => {
     sn.context.gs.getCurrentScopeName = () => 'global';
     assert.throws(() => sn.runScript('scripted_rest/events_post.js', { request: {}, response: {} }), /application scope/);
 });
+
+test('AgriShieldConfig.table maps a table created under another name via a property', () => {
+    const plain = setup();
+    assert.equal(vmEval(plain, "new AgriShieldConfig().table('integration_log')"), SCOPE + '_integration_log');
+    const mapped = setup({
+        properties: {
+            [SCOPE + '.source_user.DRONE_MANAGEMENT']: DRONE_USER,
+            [SCOPE + '.table_name.integration_log']: 'integraion_lo'
+        }
+    });
+    assert.equal(vmEval(mapped, "new AgriShieldConfig().table('integration_log')"), SCOPE + '_integraion_lo');
+    assert.equal(vmEval(mapped, "new AgriShieldConfig().table('farm')"), SCOPE + '_farm');
+});
+
+function vmEval(sn, expression) {
+    return require('vm').runInContext(expression, sn.context);
+}

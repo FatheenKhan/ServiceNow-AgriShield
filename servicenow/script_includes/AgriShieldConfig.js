@@ -7,7 +7,10 @@
  * application's own scope name, so no instance-specific vendor prefix
  * (x_<company code>_...) is hardcoded anywhere in the AgriShield scripts.
  *
- * Tables must be named <scope>_<suffix>, e.g. x_123456_agrishield_farm.
+ * Tables are named <scope>_<suffix>, e.g. x_123456_agrishield_farm. A table created
+ * under a different name can be mapped with the optional system property
+ * <scope>.table_name.<suffix>, e.g. x_123456_agrishield.table_name.integration_log =
+ * integration_logs (the part after "<scope>_").
  */
 var AgriShieldConfig = Class.create();
 
@@ -21,7 +24,8 @@ AgriShieldConfig.prototype = {
 
     /** Full table name for a table suffix, e.g. table('farm'). */
     table: function (suffix) {
-        return this.scope + '_' + suffix;
+        var mapped = String(this.property('table_name.' + suffix, '') || '');
+        return this.scope + '_' + (mapped || suffix);
     },
 
     /** Full role name for a role suffix, e.g. role('integration'). */

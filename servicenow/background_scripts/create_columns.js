@@ -19,6 +19,9 @@
 (function createAgriShieldColumns() {
     var DRY_RUN = true;
     var SCOPE = 'x_2326407_agrish_0';
+    // Only if a table was created under a different name: suffix -> actual name after "<scope>_".
+    // Also set the system property <scope>.table_name.<suffix> so the AgriShield scripts find it.
+    var TABLE_NAMES = {};
 
     var SPEC = {
         "tables": [
@@ -491,6 +494,10 @@
         choiceType = 'string';
     }
 
+    function referenceTable(field) {
+        return SCOPE + '_' + (TABLE_NAMES[field.reference] || field.reference);
+    }
+
     function expectedType(field) {
         return field.type === 'Choice' ? choiceType : TYPES[field.type];
     }
@@ -539,8 +546,8 @@
         if (field.type === 'String' && field.max_length && parseInt(d.getValue('max_length'), 10) !== field.max_length) {
             problems.push(where + ' max length is ' + d.getValue('max_length') + ', expected ' + field.max_length + '.');
         }
-        if (field.type === 'Reference' && d.getValue('reference') !== SCOPE + '_' + field.reference) {
-            problems.push(where + ' references ' + d.getValue('reference') + ', expected ' + SCOPE + '_' + field.reference + '.');
+        if (field.type === 'Reference' && d.getValue('reference') !== referenceTable(field)) {
+            problems.push(where + ' references ' + d.getValue('reference') + ', expected ' + referenceTable(field) + '.');
         }
         if (!!field.mandatory !== flag(d.getValue('mandatory'))) {
             problems.push(where + (field.mandatory ? ' should be Mandatory.' : ' should not be Mandatory.'));
@@ -600,7 +607,7 @@
             d.setValue('max_length', 40);
         }
         if (field.type === 'Reference') {
-            d.setValue('reference', SCOPE + '_' + field.reference);
+            d.setValue('reference', referenceTable(field));
         }
         if (field.type === 'Choice') {
             d.setValue('choice', 1);
@@ -627,7 +634,7 @@
 
     for (var t = 0; t < SPEC.tables.length; t++) {
         var table = SPEC.tables[t];
-        var tableName = SCOPE + '_' + table.suffix;
+        var tableName = SCOPE + '_' + (TABLE_NAMES[table.suffix] || table.suffix);
         var record = tableRecord(tableName);
         say('\n' + table.label + ' (' + tableName + ')');
         if (!record) {

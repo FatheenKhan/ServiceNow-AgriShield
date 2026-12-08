@@ -143,6 +143,19 @@ test('reports a table that extends the wrong parent, a missing table and a wrong
     assert.match(out, /number prefix is CINC, expected AGRI/);
 });
 
+test('TABLE_NAMES maps a table created under another name', () => {
+    const p = platform({ missingTable: 'integration_log' });
+    p.rows.sys_db_object.push({ sys_id: 'tbl-odd', name: SCOPE + '_integraion_lo', super_class: '' });
+    const source = fs.readFileSync(SCRIPT_PATH, 'utf8')
+        .replace('var DRY_RUN = true;', 'var DRY_RUN = false;')
+        .replace(/var SCOPE = '[^']*';/, "var SCOPE = '" + SCOPE + "';")
+        .replace('var TABLE_NAMES = {};', "var TABLE_NAMES = { integration_log: 'integraion_lo' };");
+    vm.runInContext(source, p.context);
+    const out = p.logs.info.join('\n');
+    assert.match(out, /No problems found/);
+    assert.ok(p.rows.sys_dictionary.some((d) => d.name === SCOPE + '_integraion_lo' && d.element === 'logged_at'));
+});
+
 test('reports columns saved outside the application', () => {
     const p = platform({ saveScope: 'global-id' });
     const out = run(p, false);
