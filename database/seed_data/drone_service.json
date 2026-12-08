@@ -1,0 +1,35 @@
+{
+  "_notice": "SIMULATED demonstration data for AgriShield. These are not real drones, locations or readings.",
+  "drones": [
+    {
+      "drone_id": "DRONE-001",
+      "farm_id": "FARM-101",
+      "model": "Simulated survey quadcopter Q-1",
+      "battery_level": 86,
+      "latitude": 10.8481,
+      "longitude": 78.6894,
+      "availability": "AVAILABLE",
+      "maintenance_status": "OPERATIONAL"
+    },
+    {
+      "drone_id": "DRONE-002",
+      "farm_id": "FARM-101",
+      "model": "Simulated survey quadcopter Q-1",
+      "battery_level": 22,
+      "latitude": 10.8476,
+      "longitude": 78.6901,
+      "availability": "CHARGING",
+      "maintenance_status": "OPERATIONAL"
+    },
+    {
+      "drone_id": "DRONE-003",
+      "farm_id": "FARM-101",
+      "model": "Simulated spray hexacopter H-2",
+      "battery_level": 95,
+      "latitude": 10.8479,
+      "longitude": 78.6897,
+      "availability": "AVAILABLE",
+      "maintenance_status": "MAINTENANCE_DUE"
+    }
+  ]
+}

@@ -1,0 +1,455 @@
+{
+  "_description": "AgriShield ServiceNow tables needed for Phase 2. Table names are '<scope>_<suffix>' (for example x_123456_agrishield_farm). This file is the single source for docs/data-model.md, servicenow/background_scripts/verify_setup.js and the offline logic tests in servicenow/tests.",
+  "phase": 2,
+  "tables": [
+    {
+      "suffix": "farm",
+      "label": "Farm",
+      "extends": null,
+      "fields": [
+        {
+          "name": "farm_id",
+          "label": "Farm ID",
+          "type": "String",
+          "max_length": 40,
+          "mandatory": true,
+          "unique": true,
+          "display": true
+        },
+        {
+          "name": "farm_name",
+          "label": "Farm Name",
+          "type": "String",
+          "max_length": 100,
+          "mandatory": true
+        },
+        {
+          "name": "location",
+          "label": "Location",
+          "type": "String",
+          "max_length": 200
+        },
+        {
+          "name": "crop_type",
+          "label": "Crop Type",
+          "type": "String",
+          "max_length": 60
+        },
+        {
+          "name": "total_area_acres",
+          "label": "Total Area (acres)",
+          "type": "Decimal",
+          "mandatory": true
+        },
+        {
+          "name": "farmer_name",
+          "label": "Farmer Name",
+          "type": "String",
+          "max_length": 100
+        },
+        {
+          "name": "status",
+          "label": "Status",
+          "type": "Choice",
+          "choices": [
+            "ACTIVE",
+            "INACTIVE"
+          ],
+          "default": "ACTIVE",
+          "mandatory": true
+        }
+      ]
+    },
+    {
+      "suffix": "drone",
+      "label": "Drone",
+      "extends": null,
+      "fields": [
+        {
+          "name": "drone_id",
+          "label": "Drone ID",
+          "type": "String",
+          "max_length": 40,
+          "mandatory": true,
+          "unique": true,
+          "display": true
+        },
+        {
+          "name": "farm",
+          "label": "Farm",
+          "type": "Reference",
+          "reference": "farm",
+          "mandatory": true
+        },
+        {
+          "name": "battery_level",
+          "label": "Battery Level (%)",
+          "type": "Integer"
+        },
+        {
+          "name": "current_location",
+          "label": "Current Location",
+          "type": "String",
+          "max_length": 100
+        },
+        {
+          "name": "availability",
+          "label": "Availability",
+          "type": "Choice",
+          "choices": [
+            "AVAILABLE",
+            "ASSIGNED",
+            "IN_FLIGHT",
+            "CHARGING",
+            "OFFLINE"
+          ]
+        },
+        {
+          "name": "maintenance_status",
+          "label": "Maintenance Status",
+          "type": "Choice",
+          "choices": [
+            "OPERATIONAL",
+            "MAINTENANCE_DUE",
+            "IN_MAINTENANCE"
+          ]
+        },
+        {
+          "name": "last_updated",
+          "label": "Last Updated",
+          "type": "Date/Time"
+        }
+      ]
+    },
+    {
+      "suffix": "crop_incident",
+      "label": "Crop Incident",
+      "extends": "task",
+      "number_prefix": "CINC",
+      "_note": "Extends Task, which provides number, short_description, description, priority, assigned_to, work_notes and approvals. 'Incident Number' is task.number with prefix CINC.",
+      "fields": [
+        {
+          "name": "farm",
+          "label": "Farm",
+          "type": "Reference",
+          "reference": "farm",
+          "mandatory": true
+        },
+        {
+          "name": "incident_type",
+          "label": "Incident Type",
+          "type": "Choice",
+          "choices": [
+            "CROP_HEALTH_ANOMALY",
+            "SOIL_MOISTURE",
+            "DRONE_FAILURE",
+            "RESOURCE_SHORTAGE"
+          ]
+        },
+        {
+          "name": "anomaly_type",
+          "label": "Anomaly Type",
+          "type": "Choice",
+          "choices": [
+            "POSSIBLE_CROP_DISEASE",
+            "POSSIBLE_PEST_DAMAGE",
+            "POSSIBLE_NUTRIENT_DEFICIENCY",
+            "POSSIBLE_WATER_STRESS",
+            "POSSIBLE_WEED_INFESTATION",
+            "UNKNOWN"
+          ]
+        },
+        {
+          "name": "detection_confidence",
+          "label": "Detection Confidence",
+          "type": "Decimal"
+        },
+        {
+          "name": "affected_area_acres",
+          "label": "Affected Area (acres)",
+          "type": "Decimal"
+        },
+        {
+          "name": "reporting_drone",
+          "label": "Reporting Drone",
+          "type": "Reference",
+          "reference": "drone"
+        },
+        {
+          "name": "evidence_summary",
+          "label": "Evidence Summary",
+          "type": "String",
+          "max_length": 4000
+        },
+        {
+          "name": "investigation_result",
+          "label": "Investigation Result",
+          "type": "String",
+          "max_length": 4000
+        },
+        {
+          "name": "incident_status",
+          "label": "Status",
+          "type": "Choice",
+          "choices": [
+            "NEW",
+            "INVESTIGATING",
+            "AWAITING_APPROVAL",
+            "RESPONSE_IN_PROGRESS",
+            "RESOLVED",
+            "CLOSED"
+          ],
+          "default": "NEW"
+        },
+        {
+          "name": "resolution_notes",
+          "label": "Resolution Notes",
+          "type": "String",
+          "max_length": 4000
+        },
+        {
+          "name": "correlation_id",
+          "label": "Correlation ID",
+          "type": "String",
+          "max_length": 64
+        },
+        {
+          "name": "source_event",
+          "label": "Source Event",
+          "type": "Reference",
+          "reference": "external_event"
+        }
+      ]
+    },
+    {
+      "suffix": "external_event",
+      "label": "External Event",
+      "extends": null,
+      "fields": [
+        {
+          "name": "event_id",
+          "label": "Event ID",
+          "type": "String",
+          "max_length": 64,
+          "mandatory": true,
+          "unique": true,
+          "display": true
+        },
+        {
+          "name": "source_system",
+          "label": "Source System",
+          "type": "Choice",
+          "choices": [
+            "DRONE_MANAGEMENT",
+            "IOT_MONITORING",
+            "WEATHER_MONITORING",
+            "RESOURCE_MANAGEMENT"
+          ]
+        },
+        {
+          "name": "event_type",
+          "label": "Event Type",
+          "type": "String",
+          "max_length": 64
+        },
+        {
+          "name": "event_version",
+          "label": "Event Version",
+          "type": "String",
+          "max_length": 10
+        },
+        {
+          "name": "farm",
+          "label": "Farm",
+          "type": "Reference",
+          "reference": "farm"
+        },
+        {
+          "name": "correlation_id",
+          "label": "Correlation ID",
+          "type": "String",
+          "max_length": 64
+        },
+        {
+          "name": "occurred_at",
+          "label": "Occurred At",
+          "type": "Date/Time"
+        },
+        {
+          "name": "payload",
+          "label": "Payload",
+          "type": "String",
+          "max_length": 16000
+        },
+        {
+          "name": "payload_hash",
+          "label": "Payload Hash",
+          "type": "String",
+          "max_length": 64
+        },
+        {
+          "name": "processing_status",
+          "label": "Processing Status",
+          "type": "Choice",
+          "choices": [
+            "RECEIVED",
+            "PROCESSED",
+            "FAILED"
+          ],
+          "default": "RECEIVED"
+        },
+        {
+          "name": "processing_result",
+          "label": "Processing Result",
+          "type": "Choice",
+          "choices": [
+            "CREATED",
+            "CORRELATED"
+          ]
+        },
+        {
+          "name": "received_at",
+          "label": "Received At",
+          "type": "Date/Time"
+        },
+        {
+          "name": "processed_at",
+          "label": "Processed At",
+          "type": "Date/Time"
+        },
+        {
+          "name": "crop_incident",
+          "label": "Crop Incident",
+          "type": "Reference",
+          "reference": "crop_incident"
+        },
+        {
+          "name": "error_details",
+          "label": "Error Details",
+          "type": "String",
+          "max_length": 4000
+        }
+      ]
+    },
+    {
+      "suffix": "integration_log",
+      "label": "Integration Log",
+      "extends": null,
+      "fields": [
+        {
+          "name": "integration_name",
+          "label": "Integration Name",
+          "type": "String",
+          "max_length": 100
+        },
+        {
+          "name": "direction",
+          "label": "Direction",
+          "type": "Choice",
+          "choices": [
+            "INBOUND",
+            "OUTBOUND"
+          ]
+        },
+        {
+          "name": "endpoint",
+          "label": "Endpoint",
+          "type": "String",
+          "max_length": 255
+        },
+        {
+          "name": "http_method",
+          "label": "HTTP Method",
+          "type": "String",
+          "max_length": 10
+        },
+        {
+          "name": "request_status",
+          "label": "Request Status",
+          "type": "Choice",
+          "choices": [
+            "SUCCESS",
+            "DUPLICATE",
+            "REJECTED",
+            "FAILED"
+          ]
+        },
+        {
+          "name": "response_status",
+          "label": "Response Status",
+          "type": "Integer"
+        },
+        {
+          "name": "correlation_id",
+          "label": "Correlation ID",
+          "type": "String",
+          "max_length": 64
+        },
+        {
+          "name": "event_id",
+          "label": "Event ID",
+          "type": "String",
+          "max_length": 64
+        },
+        {
+          "name": "source_system",
+          "label": "Source System",
+          "type": "String",
+          "max_length": 40
+        },
+        {
+          "name": "authenticated_user",
+          "label": "Authenticated User",
+          "type": "String",
+          "max_length": 100
+        },
+        {
+          "name": "duration_ms",
+          "label": "Duration (ms)",
+          "type": "Integer"
+        },
+        {
+          "name": "logged_at",
+          "label": "Timestamp",
+          "type": "Date/Time"
+        },
+        {
+          "name": "error_details",
+          "label": "Error Details",
+          "type": "String",
+          "max_length": 4000
+        }
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "suffix": "source_user.DRONE_MANAGEMENT",
+      "type": "string",
+      "value": "agrishield.drone.integration",
+      "description": "User ID of the ServiceNow integration user that the Drone Management System authenticates as. Events claiming source_system DRONE_MANAGEMENT from any other user are rejected (403)."
+    },
+    {
+      "suffix": "events.max_future_skew_minutes",
+      "type": "integer",
+      "value": "10",
+      "description": "Reject events whose occurred_at is more than this many minutes in the future."
+    },
+    {
+      "suffix": "events.max_payload_length",
+      "type": "integer",
+      "value": "16000",
+      "description": "Maximum accepted request body length in characters."
+    }
+  ],
+  "roles": [
+    {
+      "suffix": "integration",
+      "description": "External AgriShield systems calling the AgriShield Scripted REST API."
+    },
+    {
+      "suffix": "admin",
+      "description": "AgriShield application administrators."
+    }
+  ]
+}
